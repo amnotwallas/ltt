@@ -1,0 +1,2 @@
+def first_retry(events: list[tuple[int, str]], window: int) -> int | None:
+    raise NotImplementedError

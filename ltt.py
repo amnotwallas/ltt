@@ -27,16 +27,21 @@ def main():
         print("El progreso no tiene el formato esperado.", file=sys.stderr)
         return 2
 
-    if "independent" in progress:
-        result = progress["independent"]
+    independent = progress.get("independent")
+    transfer = progress.get("transfer")
+    if transfer or (independent and not independent["help_used"]):
+        result = transfer or independent
         label = "con ayuda" if result["help_used"] else "sin ayuda (autorreporte)"
         print(f"Sesión terminada. Variante {label}; pruebas correctas.")
         print(f"Tu explicación: {result['reason']}")
         if result["help_used"]:
-            print("Para comprobar transferencia, prueba otra variante que no hayas visto.")
+            print("Validación independiente pendiente. Esta sesión no incluye otra variante.")
         return 0
 
-    stage = "independent" if "guided" in progress else "guided"
+    if independent:
+        stage = "transfer"
+    else:
+        stage = "independent" if "guided" in progress else "guided"
     solution = WORK / f"{stage}.py"
     if not solution.exists():
         solution.write_text((LESSON / stage / "starter.txt").read_text())
@@ -50,7 +55,7 @@ def main():
             print("Usa --help-used yes si recibiste pistas o consultaste la solución.")
         return 0
 
-    if stage == "independent" and (args.help_used is None or not args.reason.strip()):
+    if stage != "guided" and (args.help_used is None or not args.reason.strip()):
         print("Indica si recibiste ayuda y explica brevemente tu enfoque.", file=sys.stderr)
         return 2
     try:
@@ -77,6 +82,10 @@ def main():
     print("Pruebas correctas. Progreso guardado.")
     if stage == "guided":
         print("Cuando quieras intentar la variante: python3 ltt.py")
+    elif stage == "independent" and args.help_used == "yes":
+        print("Guardé el intento con ayuda. Para abrir una variante nueva: python3 ltt.py")
+    elif stage == "transfer" and args.help_used == "yes":
+        print("Validación independiente pendiente. Guardé ambos intentos.")
     return 0
 
 if __name__ == "__main__":
