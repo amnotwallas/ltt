@@ -29,6 +29,7 @@ Your code and progress stay in `.ltt/`, which Git ignores. Run `python3 ltt.py` 
 
 </details>
 
-If you want to review the reference implementations, open `reference/` after
-you have attempted both problems. To verify LTT itself, run
-`python3 -m unittest discover -s tests -v`.
+> [!NOTE]
+> Open `reference/` after you’ve attempted both problems if you want to compare solutions.
+>
+> To verify LTT itself, run `python3 -m unittest discover -s tests -v`.
