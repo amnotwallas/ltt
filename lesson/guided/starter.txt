@@ -1,0 +1,2 @@
+def first_echo(values: list[int]) -> int | None:
+    raise NotImplementedError
