@@ -15,18 +15,19 @@ With Python 3.10 or newer, run this from the project folder:
 python3 ltt.py
 ```
 
-The first session has a worked explanation and a guided problem about repeated values.
 Edit the file shown in the terminal and run `python3 ltt.py check`.
-When the checks pass, run `python3 ltt.py` again for the second problem.
-The terminal gives you the command to record whether you used help and why your solution works.
+Run `python3 ltt.py` again to continue. Once downloaded, LTT runs offline with Python alone.
 
-Once you have a copy of the repo, LTT runs offline with Python alone. Cloning
-this private repo requires GitHub access. Your work and progress stay in
-`.ltt/`, which Git ignores. Codex can teach the guided portion using
-[AGENTS.md](AGENTS.md); close the chat and disable inline suggestions for the second problem.
-The checks run your own Python code on your machine. They check behavior on the
-included cases, not the time complexity or whether you actually worked alone.
-The help flag records what you report.
+<details>
+<summary>How does LTT work?</summary>
+
+1. **Learn.** Read a worked example and solve a guided problem on the same concept. You can use Codex as a tutor with [AGENTS.md](AGENTS.md).
+2. **Try a new problem.** Passing the guided checks unlocks a different exercise. Choose your own approach without hints. If you use help, record it as a guided attempt.
+3. **Check and save.** Local tests check your code against the included cases. You record whether you used help and why your solution works. The tests can't verify either claim or measure time complexity.
+
+Your code and progress stay in `.ltt/`, which Git ignores. Run `python3 ltt.py` when you want to pick up where you left off.
+
+</details>
 
 If you want to review the reference implementations, open `reference/` after
 you have attempted both problems. To verify LTT itself, run
