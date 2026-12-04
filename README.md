@@ -23,7 +23,7 @@ Run `python3 ltt.py` again to continue. Once downloaded, LTT runs offline with P
 
 1. **Learn.** Read a worked example and solve a guided problem on the same concept. You can use Codex as a tutor with [AGENTS.md](AGENTS.md).
 2. **Try a new problem.** Passing the guided checks unlocks a different exercise. Choose your own approach without hints. If you use help, LTT saves that attempt and gives you a fresh variant. If you also use help on the final variant, independent validation stays pending.
-3. **Check and save.** Local tests check your code against the included cases. You record whether you used help and why your solution works. The tests can't verify either claim or measure time complexity.
+3. **Check and finish.** In a variant, run `python3 ltt.py check` as often as you want. It runs the included cases and leaves the attempt open. When you're ready to finish, use `python3 ltt.py finish --help-used no --reason "Your explanation"` (use `yes` if you got help). LTT reruns the checks before saving. The tests don't verify your reasoning, whether you got help, or the time complexity.
 
 Your code and progress stay in `.ltt/`, which Git ignores. Run `python3 ltt.py` when you want to pick up where you left off.
 

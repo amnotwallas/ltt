@@ -12,10 +12,12 @@ PROGRESS = WORK / "progress.json"
 
 def main():
     parser = argparse.ArgumentParser(description="Learn Then Test | Sesión 01")
-    parser.add_argument("action", choices=["next", "check"], nargs="?", default="next")
+    parser.add_argument("action", choices=["next", "check", "finish"], nargs="?", default="next")
     parser.add_argument("--help-used", choices=["yes", "no"])
     parser.add_argument("--reason", default="")
     args = parser.parse_args()
+    if args.action != "finish" and (args.help_used is not None or args.reason):
+        parser.error("--help-used y --reason se usan con finish.")
 
     WORK.mkdir(exist_ok=True)
     try:
@@ -48,16 +50,14 @@ def main():
     if args.action == "next":
         print((LESSON / stage / "prompt.md").read_text().strip())
         print(f"\nEdita {solution.relative_to(ROOT)}.")
-        if stage == "guided":
-            print("Comprueba tu solución: python3 ltt.py check")
-        else:
-            print('Al terminar: python3 ltt.py check --help-used no --reason "Tu explicación"')
-            print("Usa --help-used yes si recibiste pistas o consultaste la solución.")
+        print("Comprueba tu solución: python3 ltt.py check")
         return 0
 
-    if stage != "guided" and (args.help_used is None or not args.reason.strip()):
-        print("Indica si recibiste ayuda y explica brevemente tu enfoque.", file=sys.stderr)
-        return 2
+    if args.action == "finish":
+        if stage == "guided":
+            parser.error("Usa check para cerrar el ejercicio guiado.")
+        if args.help_used is None or not args.reason.strip():
+            parser.error("Indica si recibiste ayuda y explica brevemente tu enfoque.")
     try:
         result = subprocess.run(
             [sys.executable, "-B", str(LESSON / stage / "checks.py"), str(solution)],
@@ -69,6 +69,12 @@ def main():
     if result.returncode:
         print("El intento sigue abierto.", file=sys.stderr)
         return 1
+
+    if args.action == "check" and stage != "guided":
+        print("Pruebas correctas. Puedes seguir editando; el intento sigue abierto.")
+        print('Para cerrar: python3 ltt.py finish --help-used no --reason "Tu explicación"')
+        print("Usa --help-used yes si recibiste pistas o consultaste la solución.")
+        return 0
 
     progress[stage] = {
         "checked_at": datetime.now(timezone.utc).isoformat(),

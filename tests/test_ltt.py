@@ -45,8 +45,8 @@ class Flow(unittest.TestCase):
         self.advance()
         self.assertIn("Nearby Echo", self.run_ltt())
         self.solve("independent")
-        self.run_ltt("check", ok=False)
-        self.run_ltt("check", "--help-used", "no", "--reason", "Guardo el índice más reciente de cada valor.")
+        self.run_ltt("finish", ok=False)
+        self.run_ltt("finish", "--help-used", "no", "--reason", "Guardo el índice más reciente de cada valor.")
         self.assertIn("sin ayuda (autorreporte)", self.run_ltt())
         self.assertFalse((self.root / ".ltt" / "transfer.py").exists())
         self.assertIn("más reciente", (self.root / ".ltt" / "progress.json").read_text())
@@ -54,7 +54,7 @@ class Flow(unittest.TestCase):
     def test_help_is_not_independent_evidence(self):
         self.advance()
         self.solve("independent")
-        out = self.run_ltt("check", "--help-used", "yes", "--reason", "Usé una explicación.")
+        out = self.run_ltt("finish", "--help-used", "yes", "--reason", "Usé una explicación.")
         self.assertIn("con ayuda", out)
         self.assertNotIn("sin ayuda (autorreporte)", self.run_ltt())
 
@@ -62,15 +62,15 @@ class Flow(unittest.TestCase):
         self.advance()
         self.assertFalse((self.root / ".ltt" / "transfer.py").exists())
         self.solve("independent")
-        self.run_ltt("check", "--help-used", "yes", "--reason", "Usé una pista.")
+        self.run_ltt("finish", "--help-used", "yes", "--reason", "Usé una pista.")
         self.assertIn("Retry Window", self.run_ltt())
         self.assertIn("Usé una pista.", (self.root / ".ltt" / "progress.json").read_text())
         self.assertIn("El intento sigue abierto.", self.run_ltt(
-            "check", "--help-used", "no", "--reason", "Todavía no lo resolví.", ok=False
+            "finish", "--help-used", "no", "--reason", "Todavía no lo resolví.", ok=False
         ))
         self.assertIn("Retry Window", self.run_ltt())
         self.solve("transfer")
-        self.run_ltt("check", "--help-used", "no", "--reason", "Comparé los tiempos por origen.")
+        self.run_ltt("finish", "--help-used", "no", "--reason", "Comparé los tiempos por origen.")
         self.assertIn("sin ayuda (autorreporte)", self.run_ltt())
         state = (self.root / ".ltt" / "progress.json").read_text()
         self.assertIn('"transfer"', state)
@@ -79,10 +79,10 @@ class Flow(unittest.TestCase):
     def test_second_assisted_attempt_leaves_verification_pending(self):
         self.advance()
         self.solve("independent")
-        self.run_ltt("check", "--help-used", "yes", "--reason", "Pedí una pista.")
+        self.run_ltt("finish", "--help-used", "yes", "--reason", "Pedí una pista.")
         self.run_ltt()
         self.solve("transfer")
-        self.run_ltt("check", "--help-used", "yes", "--reason", "Vi el ejemplo resuelto.")
+        self.run_ltt("finish", "--help-used", "yes", "--reason", "Vi el ejemplo resuelto.")
         self.assertIn("Validación independiente pendiente", self.run_ltt())
 
     def test_existing_assisted_progress_opens_the_new_variant(self):
@@ -93,3 +93,24 @@ class Flow(unittest.TestCase):
         state.write_text(before)
         self.assertIn("Retry Window", self.run_ltt())
         self.assertEqual(state.read_text(), before)
+
+    def test_independent_check_runs_without_reflection_and_never_advances(self):
+        self.advance()
+        self.run_ltt()
+        state = self.root / ".ltt" / "progress.json"
+        before = state.read_text()
+        self.assertIn("El intento sigue abierto.", self.run_ltt("check", ok=False))
+        self.solve("independent")
+        out = self.run_ltt("check")
+        self.assertIn("7 cases passed", out)
+        self.assertIn("finish", out)
+        self.assertEqual(state.read_text(), before)
+        self.assertIn("Nearby Echo", self.run_ltt())
+
+        # Finishing tests the current code, not a cached previous pass.
+        (self.root / ".ltt" / "independent.py").write_text(
+            "def nearby_echo(values, limit): return False\n"
+        )
+        self.run_ltt("finish", "--help-used", "no", "--reason", "Mi enfoque.", ok=False)
+        self.assertEqual(state.read_text(), before)
+        self.assertIn("Nearby Echo", self.run_ltt())
